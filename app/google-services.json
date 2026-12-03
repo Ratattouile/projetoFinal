@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "1033871579445",
+    "project_id": "trabalho-grupo-17",
+    "storage_bucket": "trabalho-grupo-17.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1033871579445:android:7166c70a3a5da8fa2e547c",
+        "android_client_info": {
+          "package_name": "pt.ubi.di.pdm.grupo17"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyACiyMfWNRLC3x8GLo18iqsY3nPfDeyxiQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1033871579445:android:58a63643d59a38952e547c",
+        "android_client_info": {
+          "package_name": "pt.ubi.di.pdm.projetofinal"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyACiyMfWNRLC3x8GLo18iqsY3nPfDeyxiQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
