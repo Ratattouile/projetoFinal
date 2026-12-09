@@ -8,10 +8,16 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import pt.ubi.di.pdm.projetofinal.databinding.ActivityAdicionarProdutoBinding;
-
 import java.util.Calendar;
+import java.util.List;
 import java.util.Locale;
+
+import pt.ubi.di.pdm.projetofinal.api.OpenFoodFactsApi;
+import pt.ubi.di.pdm.projetofinal.api.ProdutoApiResposta;
+import pt.ubi.di.pdm.projetofinal.databinding.ActivityAdicionarProdutoBinding;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class AdicionarProdutoActivity extends AppCompatActivity {
 
@@ -27,6 +33,7 @@ public class AdicionarProdutoActivity extends AppCompatActivity {
     private ActivityAdicionarProdutoBinding b;
     private int quantidade = 1;
     private Calendar dataValidade = null;   // null = ainda não escolhida
+    private final OpenFoodFactsApi api = OpenFoodFactsApi.criar();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -75,7 +82,7 @@ public class AdicionarProdutoActivity extends AppCompatActivity {
 
         b.btnGuardar.setOnClickListener(v -> guardar());
 
-        // Para já volta atrás; no passo 3 vai abrir o ecrã da câmara
+        // Para já volta atrás; mais tarde vai abrir o ecrã da câmara
         b.btnDigitalizarOutro.setOnClickListener(v -> finish());
     }
 
@@ -105,10 +112,64 @@ public class AdicionarProdutoActivity extends AppCompatActivity {
         return codigo.matches("\\d{8}|\\d{13}");   // EAN-8 ou EAN-13
     }
 
-    // PASSO 2: aqui vai entrar o pedido à API da Open Food Facts (Retrofit)
+    // ---------- API Open Food Facts ----------
+
+    // Pede os dados do produto e preenche o formulário
     private void pesquisarProduto(String codigo) {
-        Toast.makeText(this, "Pesquisar " + codigo + " na API (passo 2)", Toast.LENGTH_SHORT).show();
+        b.btnPesquisar.setEnabled(false);
+        b.btnPesquisar.setText("A pesquisar…");
+
+        api.obterProduto(codigo).enqueue(new Callback<ProdutoApiResposta>() {
+            @Override
+            public void onResponse(Call<ProdutoApiResposta> call, Response<ProdutoApiResposta> resposta) {
+                b.btnPesquisar.setEnabled(true);
+                b.btnPesquisar.setText("Pesquisar");
+
+                ProdutoApiResposta dados = resposta.body();
+                if (!resposta.isSuccessful() || dados == null || dados.status != 1 || dados.product == null) {
+                    Toast.makeText(AdicionarProdutoActivity.this,
+                            "Produto não encontrado. Preencha os dados à mão.", Toast.LENGTH_LONG).show();
+                    return;
+                }
+
+                // Nome: prefere o nome em português; junta a marca se existir
+                String nome = !TextUtils.isEmpty(dados.product.nomePt) ? dados.product.nomePt : dados.product.nome;
+                if (!TextUtils.isEmpty(nome)) {
+                    if (!TextUtils.isEmpty(dados.product.marca)) {
+                        nome += " · " + dados.product.marca.split(",")[0].trim();
+                    }
+                    b.editNome.setText(nome);
+                    b.layoutNome.setError(null);
+                }
+
+                // Categoria: tenta adivinhar a partir das categorias da API
+                b.spinnerCategoria.setSelection(categoriaDe(dados.product.categorias));
+            }
+
+            @Override
+            public void onFailure(Call<ProdutoApiResposta> call, Throwable erro) {
+                b.btnPesquisar.setEnabled(true);
+                b.btnPesquisar.setText("Pesquisar");
+                Toast.makeText(AdicionarProdutoActivity.this,
+                        "Sem ligação à internet. Preencha os dados à mão.", Toast.LENGTH_LONG).show();
+            }
+        });
     }
+
+    // Converte as categorias da Open Food Facts (ex.: "en:dairies") nas nossas
+    private int categoriaDe(List<String> tags) {
+        if (tags == null) return 5; // Outros
+        String t = String.join(" ", tags);
+        if (t.contains("dairies") || t.contains("milks") || t.contains("cheeses") || t.contains("yogurts")) return 0;
+        if (t.contains("meats") || t.contains("fishes") || t.contains("seafood")) return 1;
+        if (t.contains("fruits") || t.contains("vegetables")) return 2;
+        if (t.contains("beverages")) return 4;
+        if (t.contains("cereals") || t.contains("pastas") || t.contains("rices") || t.contains("snacks")
+                || t.contains("canned") || t.contains("legumes") || t.contains("spreads")) return 3;
+        return 5; // Outros
+    }
+
+    // ---------- Guardar ----------
 
     private void guardar() {
         boolean valido = true;
@@ -140,7 +201,7 @@ public class AdicionarProdutoActivity extends AppCompatActivity {
         String categoria = CATEGORIAS[b.spinnerCategoria.getSelectedItemPosition()];
         int diasAviso = DIAS_AVISO[b.spinnerAviso.getSelectedItemPosition()];
 
-        // PASSO 5: trocar este Toast pelo repositorio.adicionar(...) do Elemento 1
+        // Mais tarde: trocar este Toast pelo repositorio.adicionar(...) do Elemento 1
         Toast.makeText(this,
                 "Guardado (teste): " + nome + " · " + categoria + " · " + local + " · " + quantidade
                         + " · " + b.editData.getText() + " · aviso " + diasAviso + " dias",
