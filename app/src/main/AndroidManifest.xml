@@ -28,6 +28,10 @@
 
         <activity android:name=".AdicionarProdutoActivity"/>
 
+        <activity android:name=".ScannerActivity"/>
+
+
+
     </application>
 
 </manifest>

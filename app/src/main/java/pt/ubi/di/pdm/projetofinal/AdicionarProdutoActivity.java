@@ -82,8 +82,10 @@ public class AdicionarProdutoActivity extends AppCompatActivity {
 
         b.btnGuardar.setOnClickListener(v -> guardar());
 
-        // Para já volta atrás; mais tarde vai abrir o ecrã da câmara
-        b.btnDigitalizarOutro.setOnClickListener(v -> finish());
+        b.btnDigitalizarOutro.setOnClickListener(v -> {
+            startActivity(new android.content.Intent(this, ScannerActivity.class));
+            finish();
+        });
     }
 
     private void atualizarQuantidade() {
