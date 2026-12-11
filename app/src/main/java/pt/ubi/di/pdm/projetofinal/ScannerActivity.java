@@ -89,7 +89,6 @@ public class ScannerActivity extends AppCompatActivity {
 
                 camara.unbindAll();
                 camara.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, preview, analise);
-                camara.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, preview, analise);
             } catch (Exception e) {
                 Toast.makeText(this, "Não foi possível abrir a câmara.", Toast.LENGTH_LONG).show();
             }
