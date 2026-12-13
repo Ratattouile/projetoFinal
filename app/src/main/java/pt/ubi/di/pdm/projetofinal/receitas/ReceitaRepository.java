@@ -34,7 +34,7 @@ public class ReceitaRepository {
 
     private static final String ETIQUETA = "ReceitaRepository";
 
-    private static final int NUMERO_MAXIMO_RECEITAS = 6;
+    private static final int NUMERO_MAXIMO_RECEITAS = 20;
     private static final int MAXIMO_INGREDIENTES_NA_PESQUISA = 10;
     private static final int RANKING_MAXIMIZAR_USADOS = 1;
     private static final long VALIDADE_CACHE_MS = 30L * 60L * 1000L;
@@ -105,8 +105,7 @@ public class ReceitaRepository {
         final String chave = BuildConfig.SPOONACULAR_API_KEY;
         if (chave == null || chave.trim().isEmpty()) {
             List<Receita> exemplos = obterReceitasExemplo(utilizaveis);
-            guardarCache(pesquisa, exemplos);
-            retorno.aoSucesso(exemplos);
+                        retorno.aoSucesso(exemplos);
             return;
         }
 
@@ -119,16 +118,14 @@ public class ReceitaRepository {
                             obterDetalhes(resposta.body(), produtosPorIngrediente, hoje, pesquisa, chave, retorno);
                         } else {
                             List<Receita> exemplos = obterReceitasExemplo(utilizaveis);
-                            guardarCache(pesquisa, exemplos);
-                            retorno.aoSucesso(exemplos);
+                                                        retorno.aoSucesso(exemplos);
                         }
                     }
 
                     @Override
                     public void onFailure(Call<List<ReceitaEncontrada>> chamada, Throwable erro) {
                         List<Receita> exemplos = obterReceitasExemplo(utilizaveis);
-                        guardarCache(pesquisa, exemplos);
-                        retorno.aoSucesso(exemplos);
+                                                retorno.aoSucesso(exemplos);
                     }
                 });
     }
@@ -149,14 +146,15 @@ public class ReceitaRepository {
                     public void onResponse(Call<List<ReceitaDetalhe>> chamada, Response<List<ReceitaDetalhe>> resposta) {
                         List<ReceitaDetalhe> detalhes = resposta.isSuccessful() ? resposta.body() : null;
                         List<Receita> receitas = construirReceitas(encontradas, detalhes, produtosPorIngrediente, hoje);
-                        guardarCache(pesquisa, receitas);
+                        if (detalhes != null) {
+                            guardarCache(pesquisa, receitas);
+                        }
                         retorno.aoSucesso(receitas);
                     }
 
                     @Override
                     public void onFailure(Call<List<ReceitaDetalhe>> chamada, Throwable erro) {
                         List<Receita> receitas = construirReceitas(encontradas, null, produtosPorIngrediente, hoje);
-                        guardarCache(pesquisa, receitas);
                         retorno.aoSucesso(receitas);
                     }
                 });
