@@ -231,7 +231,8 @@ public class ReceitaRepository {
                     ingredientes.add(new IngredienteReceita(nome, texto, IngredienteReceita.EM_CASA,
                             produto.getId(), produto.getNome(), dias));
                 } else {
-                    ingredientes.add(new IngredienteReceita(nome, texto, IngredienteReceita.EM_CASA,
+                    // Sem produto correspondente no inventário, não se marca como "em casa"
+                    ingredientes.add(new IngredienteReceita(nome, texto, IngredienteReceita.BASICO,
                             null, null, 0));
                 }
             } else if (contem(encontrada.emFalta, ingrediente)) {
