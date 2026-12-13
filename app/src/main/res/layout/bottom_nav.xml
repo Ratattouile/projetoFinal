@@ -58,6 +58,7 @@
                 android:text="Início"
                 android:textColor="#1B6B43"
                 android:textSize="11sp"
+                    android:maxLines="1"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -83,7 +84,8 @@
                 android:layout_marginTop="2dp"
                 android:text="Inventário"
                 android:textColor="#555555"
-                android:textSize="11sp" />
+                android:textSize="11sp"
+                    android:maxLines="1" />
         </LinearLayout>
 
         <!-- Espaço para o botão central -->
@@ -113,7 +115,8 @@
                 android:layout_marginTop="2dp"
                 android:text="Receitas"
                 android:textColor="#555555"
-                android:textSize="11sp" />
+                android:textSize="11sp"
+                    android:maxLines="1" />
         </LinearLayout>
 
         <!-- Tab 4: Alertas -->
@@ -138,7 +141,8 @@
                 android:layout_marginTop="2dp"
                 android:text="Alertas"
                 android:textColor="#555555"
-                android:textSize="11sp" />
+                android:textSize="11sp"
+                    android:maxLines="1" />
         </LinearLayout>
     </LinearLayout>
 

@@ -114,6 +114,7 @@ public class InventarioActivity extends AppCompatActivity {
             String nome = CATEGORIAS_FILTRO[i];
             Chip chip = new Chip(this);
             chip.setText(nome);
+            chip.setTextColor(getColorStateList(R.color.chip_texto));
             chip.setCheckable(true);
             chip.setChecked(i == 0);
             chip.setOnClickListener(v -> {
