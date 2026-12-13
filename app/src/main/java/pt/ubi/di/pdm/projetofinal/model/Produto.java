@@ -12,7 +12,7 @@ public class Produto {
     public static final String ESTADO_CONSUMIDO = "CONSUMIDO";
     public static final String ESTADO_DESPERDICADO = "DESPERDICADO";
 
-    public String id;            // id do documento no Firestore
+    public String id;            // id do documento no Firestore (não é guardado como campo)
     public String nome;
     public String codigoBarras;
     public String categoria;
@@ -38,5 +38,17 @@ public class Produto {
         this.diasAviso = diasAviso;
         this.dataAdicionado = Timestamp.now();
         this.estado = ESTADO_ATIVO;
+    }
+
+    // Dias até à validade: 0 = hoje, negativo = já expirou
+    public long diasAte() {
+        if (dataValidade == null) return Long.MAX_VALUE;
+        long ms = dataValidade.toDate().getTime() - System.currentTimeMillis();
+        return Math.floorDiv(ms, 86_400_000L);
+    }
+
+    // Está dentro do aviso (ou já expirou)
+    public boolean aExpirar() {
+        return diasAte() <= diasAviso;
     }
 }

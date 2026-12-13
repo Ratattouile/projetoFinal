@@ -22,6 +22,11 @@ public class ProdutoRepository {
         void onErro(Exception erro);
     }
 
+    public interface ObterCallback {
+        void onProduto(Produto produto);   // null se não existir
+        void onErro(Exception erro);
+    }
+
     public interface Listener {
         void onProdutos(List<Produto> produtos);
         void onErro(Exception erro);
@@ -29,17 +34,21 @@ public class ProdutoRepository {
 
     private final FirebaseFirestore db = FirebaseFirestore.getInstance();
 
-    // users/{uid}/produtos — null se ainda não houver utilizador com login
+    // users/{uid}/produtos — null se ainda não houver utilizador com sessão iniciada
     private CollectionReference colecao() {
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) return null;
         return db.collection("users").document(user.getUid()).collection("produtos");
     }
 
+    private static Exception semSessao() {
+        return new IllegalStateException("Sem utilizador com sessão iniciada");
+    }
+
     public void adicionar(Produto produto, Callback callback) {
         CollectionReference col = colecao();
         if (col == null) {
-            callback.onErro(new IllegalStateException("Sem utilizador com sessão iniciada"));
+            callback.onErro(semSessao());
             return;
         }
         col.add(produto)
@@ -47,11 +56,49 @@ public class ProdutoRepository {
                 .addOnFailureListener(callback::onErro);
     }
 
-    // Lista em tempo real os produtos ativos de um local (FRIGORIFICO ou DESPENSA)
+    public void obter(String id, ObterCallback callback) {
+        CollectionReference col = colecao();
+        if (col == null) {
+            callback.onErro(semSessao());
+            return;
+        }
+        col.document(id).get()
+                .addOnSuccessListener(doc -> {
+                    Produto p = doc.exists() ? doc.toObject(Produto.class) : null;
+                    if (p != null) p.id = doc.getId();
+                    callback.onProduto(p);
+                })
+                .addOnFailureListener(callback::onErro);
+    }
+
+    public void atualizarEstado(String id, String estado, Callback callback) {
+        CollectionReference col = colecao();
+        if (col == null) {
+            callback.onErro(semSessao());
+            return;
+        }
+        col.document(id).update("estado", estado)
+                .addOnSuccessListener(v -> callback.onSucesso())
+                .addOnFailureListener(callback::onErro);
+    }
+
+    public void apagar(String id, Callback callback) {
+        CollectionReference col = colecao();
+        if (col == null) {
+            callback.onErro(semSessao());
+            return;
+        }
+        col.document(id).delete()
+                .addOnSuccessListener(v -> callback.onSucesso())
+                .addOnFailureListener(callback::onErro);
+    }
+
+    // Lista em tempo real os produtos ativos de um local, por validade.
+    // Devolve o registo para ser removido (remove()) quando o ecrã fechar.
     public ListenerRegistration listarPorLocal(String local, Listener listener) {
         CollectionReference col = colecao();
         if (col == null) {
-            listener.onErro(new IllegalStateException("Sem utilizador com sessão iniciada"));
+            listener.onErro(semSessao());
             return null;
         }
         Query query = col.whereEqualTo("local", local)
