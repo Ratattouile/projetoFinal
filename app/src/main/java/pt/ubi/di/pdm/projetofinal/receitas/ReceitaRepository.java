@@ -117,15 +117,13 @@ public class ReceitaRepository {
                         if (resposta.isSuccessful() && resposta.body() != null && !resposta.body().isEmpty()) {
                             obterDetalhes(resposta.body(), produtosPorIngrediente, hoje, pesquisa, chave, retorno);
                         } else {
-                            List<Receita> exemplos = obterReceitasExemplo(utilizaveis);
-                                                        retorno.aoSucesso(exemplos);
+                            retorno.aoErro("Não foi possível obter receitas. Verifica a ligação ou tenta mais tarde.");
                         }
                     }
 
                     @Override
                     public void onFailure(Call<List<ReceitaEncontrada>> chamada, Throwable erro) {
-                        List<Receita> exemplos = obterReceitasExemplo(utilizaveis);
-                                                retorno.aoSucesso(exemplos);
+                        retorno.aoErro("Não foi possível obter receitas. Verifica a ligação ou tenta mais tarde.");
                     }
                 });
     }
