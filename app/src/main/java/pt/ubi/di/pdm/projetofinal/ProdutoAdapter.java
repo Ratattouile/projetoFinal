@@ -8,12 +8,16 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.firebase.Timestamp;
+
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import pt.ubi.di.pdm.projetofinal.model.Produto;
 
-// Lista de produtos (ecrã 2 e Início). Mostra a etiqueta de urgência: Hoje, Amanhã, X dias.
+// Lista de produtos (Inventário e Início). Etiqueta de urgência: Hoje, Amanhã, X dias.
 public class ProdutoAdapter extends RecyclerView.Adapter<ProdutoAdapter.VH> {
 
     public interface OnClick {
@@ -40,6 +44,12 @@ public class ProdutoAdapter extends RecyclerView.Adapter<ProdutoAdapter.VH> {
         return dias + " dias";
     }
 
+    // Formata uma data (null -> padrão)
+    public static String data(Timestamp t, String padrao, String vazio) {
+        if (t == null) return vazio;
+        return new SimpleDateFormat(padrao, Locale.getDefault()).format(t.toDate());
+    }
+
     @NonNull
     @Override
     public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -50,9 +60,16 @@ public class ProdutoAdapter extends RecyclerView.Adapter<ProdutoAdapter.VH> {
     @Override
     public void onBindViewHolder(@NonNull VH h, int posicao) {
         Produto p = itens.get(posicao);
+        long dias = p.diasAte();
         h.nome.setText(p.nome);
-        h.detalhe.setText(p.categoria + " · " + p.quantidade + " un.");
-        h.urgencia.setText(textoUrgencia(p.diasAte()));
+        h.detalhe.setText(p.quantidade + " un. · val. " + data(p.dataValidade, "dd/MM", "—"));
+        h.urgencia.setText(textoUrgencia(dias));
+
+        // Hoje e amanhã em preto (como no wireframe); o resto em contorno
+        boolean urgente = dias <= 1;
+        h.urgencia.setBackgroundResource(urgente ? R.drawable.bg_pill_black : R.drawable.bg_pill_outline);
+        h.urgencia.setTextColor(urgente ? 0xFFFFFFFF : 0xFF000000);
+
         h.itemView.setOnClickListener(v -> {
             if (onClick != null) onClick.onClick(p);
         });

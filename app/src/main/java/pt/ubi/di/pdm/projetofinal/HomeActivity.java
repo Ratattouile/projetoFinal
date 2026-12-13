@@ -3,6 +3,7 @@ package pt.ubi.di.pdm.projetofinal;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
@@ -40,6 +41,7 @@ public class HomeActivity extends AppCompatActivity {
     private TextView tvFrigorifico;
     private TextView tvDespensa;
     private TextView txtExpiringVazio;
+    private TextView tvBadge;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -54,7 +56,23 @@ public class HomeActivity extends AppCompatActivity {
 
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         TextView tvUser = findViewById(R.id.tvUserName);
-        if (user != null && user.getEmail() != null) tvUser.setText(user.getEmail());
+        if (user != null) {
+            String nome = user.getDisplayName();
+            if (nome == null || nome.isEmpty()) {
+                nome = user.getEmail() != null ? user.getEmail().split("@")[0] : "Utilizador";
+            }
+            tvUser.setText(nome);
+        }
+
+        // Pesquisa: por agora abre o Inventário (a pesquisa por texto fica para depois)
+        View.OnClickListener abrirInventario = v ->
+                startActivity(new Intent(this, InventarioActivity.class));
+        findViewById(R.id.cardSearch).setOnClickListener(abrirInventario);
+        EditText etSearch = findViewById(R.id.etSearch);
+        etSearch.setFocusable(false);
+        etSearch.setOnClickListener(abrirInventario);
+
+        tvBadge = findViewById(R.id.tvNotificationBadge);
 
         tvFrigorifico = findViewById(R.id.tvFridgeSummary);
         tvDespensa = findViewById(R.id.tvPantrySummary);
@@ -121,6 +139,14 @@ public class HomeActivity extends AppCompatActivity {
 
         adapterExpira.definir(new ArrayList<>(top));
         txtExpiringVazio.setVisibility(top.isEmpty() ? View.VISIBLE : View.GONE);
+
+        // Badge de notificações: número de produtos a expirar
+        if (aExpirar.isEmpty()) {
+            tvBadge.setVisibility(View.GONE);
+        } else {
+            tvBadge.setText(String.valueOf(aExpirar.size()));
+            tvBadge.setVisibility(View.VISIBLE);
+        }
     }
 
     private static String resumo(List<Produto> produtos) {
