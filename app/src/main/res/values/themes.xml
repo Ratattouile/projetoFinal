@@ -7,6 +7,11 @@
         <item name="colorOnPrimaryContainer">@color/verde_primario</item>
         <item name="colorSecondary">@color/preto</item>
         <item name="colorOnSecondary">@color/white</item>
+        <!-- Chips selecionados a preto, como nas wireframes -->
+        <item name="colorSecondaryContainer">@color/preto</item>
+        <item name="colorOnSecondaryContainer">@color/white</item>
+        <item name="colorOnSurface">#FF111111</item>
+        <item name="colorOnBackground">#FF111111</item>
         <item name="android:windowBackground">@color/fundo</item>
         <item name="android:statusBarColor">@color/fundo</item>
         <item name="android:navigationBarColor">@color/fundo</item>

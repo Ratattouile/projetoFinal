@@ -28,7 +28,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
-            android:background="@drawable/bg_pill_outline"
+            android:background="@drawable/bg_card_verde"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:padding="12dp"

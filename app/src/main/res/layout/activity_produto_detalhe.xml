@@ -75,7 +75,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:background="@drawable/bg_pill_outline"
+            android:background="@drawable/bg_card_destaque"
             android:padding="12dp"
             android:textColor="#FF000000"
             android:textSize="14sp" />
@@ -92,7 +92,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="8dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_pill_outline"
+                android:background="@drawable/bg_card_borda"
                 android:orientation="vertical"
                 android:padding="12dp">
 
@@ -114,7 +114,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:background="@drawable/bg_pill_outline"
+                android:background="@drawable/bg_card_borda"
                 android:orientation="vertical"
                 android:padding="12dp">
 
