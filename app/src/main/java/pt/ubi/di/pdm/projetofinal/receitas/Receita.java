@@ -55,6 +55,22 @@ public class Receita implements Serializable {
     public List<String> getPassos() { return passos; }
     public void setPassos(List<String> passos) { this.passos = passos; }
 
+    /**
+     * Devolve o menor número de dias para expirar entre todos os ingredientes que existem em casa,
+     * ou Integer.MAX_VALUE se nenhum ingrediente tiver validade associada.
+     */
+    public int menorDiasParaExpirar() {
+        int menor = Integer.MAX_VALUE;
+        for (IngredienteReceita ingrediente : ingredientes) {
+            if (ingrediente.getSituacao() == IngredienteReceita.EM_CASA) {
+                if (ingrediente.getDiasParaExpirar() < menor) {
+                    menor = ingrediente.getDiasParaExpirar();
+                }
+            }
+        }
+        return menor;
+    }
+
     /** Identificadores dos produtos do inventário que esta receita consome (sem repetições). */
     public List<String> idsProdutosUsados() {
         List<String> ids = new ArrayList<>();
