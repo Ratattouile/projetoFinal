@@ -37,7 +37,7 @@ public class ReceitaRepository {
     private static final int NUMERO_MAXIMO_RECEITAS = 10;
     private static final int MAXIMO_INGREDIENTES_NA_PESQUISA = 10;
     private static final int RANKING_MAXIMIZAR_USADOS = 1;
-    private static final long VALIDADE_CACHE_MS = 30L * 60L * 1000L;
+    private static final long VALIDADE_CACHE_MS = 24L * 60L * 60L * 1000L;
 
     private static final String FICHEIRO_CACHE = "cache_receitas";
     private static final String CHAVE_CACHE_PESQUISA = "pesquisa";
@@ -117,13 +117,13 @@ public class ReceitaRepository {
                         if (resposta.isSuccessful() && resposta.body() != null && !resposta.body().isEmpty()) {
                             obterDetalhes(resposta.body(), produtosPorIngrediente, hoje, pesquisa, chave, retorno);
                         } else {
-                            retorno.aoErro("Não foi possível obter receitas. Verifica a ligação ou tenta mais tarde.");
+                            devolverCacheOuErro(retorno);
                         }
                     }
 
                     @Override
                     public void onFailure(Call<List<ReceitaEncontrada>> chamada, Throwable erro) {
-                        retorno.aoErro("Não foi possível obter receitas. Verifica a ligação ou tenta mais tarde.");
+                        devolverCacheOuErro(retorno);
                     }
                 });
     }
@@ -415,6 +415,24 @@ public class ReceitaRepository {
         } catch (JsonSyntaxException erro) {
             return null;
         }
+    }
+
+    // Se a API falhar (ex.: quota esgotada), mostra as últimas receitas reais guardadas
+    private void devolverCacheOuErro(Retorno<List<Receita>> retorno) {
+        String json = cache.getString(CHAVE_CACHE_JSON, null);
+        if (json != null) {
+            try {
+                Type tipo = new TypeToken<List<Receita>>() { }.getType();
+                List<Receita> guardadas = gson.fromJson(json, tipo);
+                if (guardadas != null && !guardadas.isEmpty()) {
+                    retorno.aoSucesso(guardadas);
+                    return;
+                }
+            } catch (JsonSyntaxException erro) {
+                // cache inválida: segue para o erro
+            }
+        }
+        retorno.aoErro("Não foi possível obter receitas. Verifica a ligação ou tenta mais tarde.");
     }
 
     private void guardarCache(String pesquisa, List<Receita> receitas) {
