@@ -86,7 +86,8 @@
                     android:layout_gravity="top|end"
                     android:background="@drawable/bg_badge_circle_black"
                     android:gravity="center"
-                    android:text="3"
+                    android:text="0"
+                    android:visibility="gone"
                     android:textColor="#FFFFFF"
                     android:textSize="10sp"
                     android:textStyle="bold" />
@@ -184,7 +185,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="14 produtos · 2 a expirar"
+                        android:text="A carregar…"
                         android:textColor="#666666"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -236,7 +237,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="23 produtos · 1 a expirar"
+                        android:text="A carregar…"
                         android:textColor="#666666"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -362,7 +363,7 @@
                             android:layout_marginTop="4dp"
                             android:ellipsize="end"
                             android:maxLines="2"
-                            android:text="Omelete de fiambre e queijo"
+                            android:text="A procurar receita…"
                             android:textColor="#111111"
                             android:textSize="16sp"
                             android:textStyle="bold" />
@@ -372,7 +373,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="Usa 2 produtos a expirar · 15 min"
+                            android:text=""
                             android:textColor="#666666"
                             android:textSize="12sp" />
                     </LinearLayout>
