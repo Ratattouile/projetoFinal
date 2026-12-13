@@ -12,6 +12,7 @@ import com.google.firebase.firestore.QuerySnapshot;
 import com.google.firebase.firestore.SetOptions;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 import pt.ubi.di.pdm.projetofinal.model.Produto;
@@ -109,9 +110,10 @@ public class ProdutoRepository {
             listener.onErro(semSessao());
             return null;
         }
+        // Sem orderBy na consulta: evita o índice composto no Firestore.
+        // A ordenação por validade é feita aqui, na app.
         Query query = col.whereEqualTo("local", local)
-                .whereEqualTo("estado", Produto.ESTADO_ATIVO)
-                .orderBy("dataValidade", Query.Direction.ASCENDING);
+                .whereEqualTo("estado", Produto.ESTADO_ATIVO);
         return query.addSnapshotListener((snapshot, erro) -> {
             if (erro != null) {
                 listener.onErro(erro);
@@ -127,6 +129,8 @@ public class ProdutoRepository {
                     }
                 }
             }
+            lista.sort(Comparator.comparing((Produto p) -> p.dataValidade,
+                    Comparator.nullsLast(Comparator.naturalOrder())));
             listener.onProdutos(lista);
         });
     }
