@@ -146,7 +146,7 @@ public class AdicionarProdutoActivity extends AppCompatActivity {
                     b.editNome.setText(nome);
                     b.layoutNome.setError(null);
                 }
-                b.txtPreenchido.setVisibility(android.view.View.VISIBLE);
+                b.layoutPreenchido.setVisibility(android.view.View.VISIBLE);
 
                 // Categoria: tenta adivinhar a partir das categorias da API
                 b.spinnerCategoria.setSelection(categoriaDe(dados.product.categorias));

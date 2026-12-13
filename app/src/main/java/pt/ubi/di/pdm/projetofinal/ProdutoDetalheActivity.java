@@ -5,14 +5,11 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import java.text.SimpleDateFormat;
-import java.util.Locale;
-
 import pt.ubi.di.pdm.projetofinal.data.ProdutoRepository;
 import pt.ubi.di.pdm.projetofinal.databinding.ActivityProdutoDetalheBinding;
 import pt.ubi.di.pdm.projetofinal.model.Produto;
 
-// Ecrã 5 — Detalhe do produto (Elemento 1): consumido, desperdiçado e apagar
+// Ecrã 5 — Detalhe do produto (Elemento 1): aviso de validade, consumido, desperdiçado e apagar
 public class ProdutoDetalheActivity extends AppCompatActivity {
 
     public static final String EXTRA_ID = "id";
@@ -37,7 +34,8 @@ public class ProdutoDetalheActivity extends AppCompatActivity {
         b.btnConsumido.setOnClickListener(v -> mudarEstado(Produto.ESTADO_CONSUMIDO));
         b.btnDesperdicado.setOnClickListener(v -> mudarEstado(Produto.ESTADO_DESPERDICADO));
         b.btnApagar.setOnClickListener(v -> apagar());
-        BarraNavegacao.configurar(this);
+        b.rowReceitas.setOnClickListener(v ->
+                Toast.makeText(this, "Receitas: em breve", Toast.LENGTH_SHORT).show());
 
         repositorio.obter(id, new ProdutoRepository.ObterCallback() {
             @Override
@@ -60,13 +58,24 @@ public class ProdutoDetalheActivity extends AppCompatActivity {
 
     private void mostrar(Produto p) {
         String local = Produto.LOCAL_FRIGORIFICO.equals(p.local) ? "Frigorífico" : "Despensa";
+        b.txtCategoria.setText(p.categoria + " · " + local);
         b.txtNome.setText(p.nome);
-        b.txtDetalhe.setText(local + " · " + p.categoria);
-        b.txtQuantidade.setText(p.quantidade + " un.");
-        String data = p.dataValidade == null ? "—"
-                : new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(p.dataValidade.toDate());
-        b.txtValidade.setText(ProdutoAdapter.textoUrgencia(p.diasAte()) + " · val. " + data);
         b.txtCodigo.setText(p.codigoBarras == null ? "Sem código de barras" : "Código " + p.codigoBarras);
+        b.txtQuantidade.setText(p.quantidade + (p.quantidade == 1 ? " unidade" : " unidades"));
+        b.txtAdicionado.setText(ProdutoAdapter.data(p.dataAdicionado, "dd/MM/yyyy", "—"));
+        b.txtAlerta.setText(textoAlerta(p));
+    }
+
+    // Ex.: "Expira hoje · validade 26/11/2026 · alerta 2 dias antes"
+    private static String textoAlerta(Produto p) {
+        long dias = p.diasAte();
+        String quando;
+        if (dias < 0) quando = "Expirado";
+        else if (dias == 0) quando = "Expira hoje";
+        else if (dias == 1) quando = "Expira amanhã";
+        else quando = "Expira em " + dias + " dias";
+        String data = ProdutoAdapter.data(p.dataValidade, "dd/MM/yyyy", "sem data");
+        return quando + " · validade " + data + " · alerta " + p.diasAviso + " dias antes";
     }
 
     private void mudarEstado(String estado) {

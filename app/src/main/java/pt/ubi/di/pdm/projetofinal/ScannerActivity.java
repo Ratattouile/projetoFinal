@@ -4,6 +4,7 @@ import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.media.Image;
+import android.view.View;
 import android.os.Bundle;
 import android.widget.Toast;
 
@@ -11,6 +12,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.OptIn;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.camera.core.Camera;
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.ExperimentalGetImage;
 import androidx.camera.core.ImageAnalysis;
@@ -40,6 +42,9 @@ public class ScannerActivity extends AppCompatActivity {
 
     private ExecutorService executor;
     private volatile boolean codigoEncontrado = false;
+    private Camera camera;              // para a lanterna
+    private boolean lanterna = false;
+    private String codigoDetetado;      // mostrado no painel, à espera de "Continuar"
 
     // Pede a permissão da câmara e recebe a resposta do utilizador
     private final ActivityResultLauncher<String> pedirPermissao =
@@ -62,6 +67,10 @@ public class ScannerActivity extends AppCompatActivity {
 
         b.btnFechar.setOnClickListener(v -> finish());
         b.btnManual.setOnClickListener(v -> abrirFormulario(null));
+        b.btnContinuar.setOnClickListener(v -> abrirFormulario(codigoDetetado));
+        b.btnLanterna.setOnClickListener(v -> alternarLanterna());
+        b.btnModoImagem.setOnClickListener(v ->
+                Toast.makeText(this, "Reconhecer imagem: em breve", Toast.LENGTH_SHORT).show());
 
         // Já tem permissão? Liga a câmara. Senão, pede-a.
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
@@ -88,7 +97,7 @@ public class ScannerActivity extends AppCompatActivity {
                 analise.setAnalyzer(executor, this::analisarImagem);
 
                 camara.unbindAll();
-                camara.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, preview, analise);
+                camera = camara.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, preview, analise);
             } catch (Exception e) {
                 Toast.makeText(this, "Não foi possível abrir a câmara.", Toast.LENGTH_LONG).show();
             }
@@ -117,7 +126,7 @@ public class ScannerActivity extends AppCompatActivity {
                         String valor = codigo.getRawValue();
                         if (valor != null && !codigoEncontrado) {
                             codigoEncontrado = true;
-                            abrirFormulario(valor);
+                            mostrarDetetado(valor);
                             break;
                         }
                     }
@@ -130,6 +139,23 @@ public class ScannerActivity extends AppCompatActivity {
         super.onDestroy();
         executor.shutdown();
         leitor.close();
+    }
+
+    // Mostra o código lido no painel de baixo; o utilizador carrega em "Continuar"
+    private void mostrarDetetado(String codigo) {
+        codigoDetetado = codigo;
+        b.txtCodigoDetetado.setText("Código detetado · " + codigo);
+        b.painelDetetado.setVisibility(View.VISIBLE);
+        b.txtInstrucao.setVisibility(View.GONE);
+    }
+
+    private void alternarLanterna() {
+        if (camera == null || !camera.getCameraInfo().hasFlashUnit()) {
+            Toast.makeText(this, "Este telemóvel não tem lanterna.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        lanterna = !lanterna;
+        camera.getCameraControl().enableTorch(lanterna);
     }
 
     // Abre o formulário (ecrã 4), com ou sem código

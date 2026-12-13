@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#000000"
@@ -11,15 +12,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <!-- Moldura para apontar o código (ecrã 3 do wireframe) -->
-    <View
-        android:id="@+id/viewMoldura"
-        android:layout_width="280dp"
-        android:layout_height="170dp"
-        android:layout_gravity="center"
-        android:background="@drawable/bg_scan_frame" />
-
-    <!-- Botão fechar, em cima -->
+    <!-- Fechar (em cima, à esquerda) -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnFechar"
         style="@style/Widget.MaterialComponents.Button.TextButton"
@@ -30,22 +23,93 @@
         android:text="✕ Fechar"
         android:textColor="#FFFFFF" />
 
+    <!-- Lanterna (em cima, à direita) -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnLanterna"
+        style="@style/Widget.MaterialComponents.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_margin="8dp"
+        android:text="Lanterna"
+        android:textColor="#FFFFFF" />
+
+    <!-- Seletor: código de barras | reconhecer imagem (esta última ainda em breve) -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="64dp"
+        android:background="#FFFFFFFF"
+        android:orientation="horizontal"
+        android:padding="4dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnModoCodigo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:backgroundTint="#FF000000"
+            android:text="Código de barras"
+            android:textColor="#FFFFFFFF" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnModoImagem"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Reconhecer imagem"
+            android:textColor="#FF000000" />
+    </LinearLayout>
+
+    <!-- Moldura para apontar o código -->
+    <View
+        android:id="@+id/viewMoldura"
+        android:layout_width="280dp"
+        android:layout_height="170dp"
+        android:layout_gravity="center"
+        android:background="@drawable/bg_scan_frame" />
+
     <!-- Painel de baixo -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        android:background="#FFFFFF"
+        android:background="#FFFFFFFF"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="20dp">
 
         <TextView
             android:id="@+id/txtInstrucao"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:text="Aponte a câmara para o código de barras"
+            android:text="Aponte a câmara para o código de barras do produto"
             android:textSize="16sp" />
+
+        <!-- Aparece quando a câmara lê um código -->
+        <LinearLayout
+            android:id="@+id/painelDetetado"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_pill_outline"
+            android:orientation="vertical"
+            android:padding="12dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/txtCodigoDetetado"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnContinuar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Continuar" />
+        </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnManual"
