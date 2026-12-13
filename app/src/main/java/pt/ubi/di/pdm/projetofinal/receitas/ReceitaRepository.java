@@ -265,7 +265,11 @@ public class ReceitaRepository {
                                            Map<String, List<Produto>> produtosPorIngrediente,
                                            Set<String> produtosJaAssociados) {
         for (Map.Entry<String, List<Produto>> entrada : produtosPorIngrediente.entrySet()) {
-            if (nomeIngrediente.contains(entrada.getKey())) {
+            // Palavra inteira (com plural): "egg" apanha "eggs", mas não "eggplant"
+            String frase = " " + nomeIngrediente + " ";
+            String chave = entrada.getKey();
+            if (frase.contains(" " + chave + " ") || frase.contains(" " + chave + "s ")
+                    || frase.contains(" " + chave + "es ")) {
                 for (Produto produto : entrada.getValue()) {
                     if (!produtosJaAssociados.contains(produto.getId())) {
                         return produto;
