@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Recursos do Elemento 3 (Alertas e Receitas): textos, plurais e cores.
+    Estão num ficheiro à parte para não haver conflitos de merge com o strings.xml dos colegas.
+    Os nomes têm prefixo (alerta_, alertas_, receita_, receitas_, ...) para não colidirem com os dos colegas.
+-->
+<resources>
+
+    <!-- ===== Notificações e prazos ===== -->
+    <string name="alerta_canal_nome">Validades dos produtos</string>
+    <string name="alerta_canal_descricao">Avisos de produtos que estão perto do fim da validade</string>
+    <string name="alerta_prazo_hoje">Expira hoje</string>
+    <string name="alerta_prazo_amanha">Expira amanhã</string>
+    <string name="alerta_prazo_em_dias">Expira em %1$d dias</string>
+    <plurals name="alerta_prazo_expirado">
+        <item quantity="one">Expirou há %1$d dia</item>
+        <item quantity="other">Expirou há %1$d dias</item>
+    </plurals>
+    <string name="alerta_local_frigorifico">Frigorífico</string>
+    <string name="alerta_local_despensa">Despensa</string>
+
+    <!-- ===== Ecrã 8: Alertas ===== -->
+    <string name="alertas_titulo">Alertas</string>
+    <string name="alertas_permissao_aviso">As notificações estão desativadas. Sem elas, não recebes os avisos de validade.</string>
+    <string name="alertas_permissao_botao">Abrir definições</string>
+    <string name="alertas_definicoes">Definições</string>
+    <string name="alertas_receber">Receber alertas de validade</string>
+    <string name="alertas_dias_aviso">Dias de aviso por defeito</string>
+    <string name="alertas_hora_verificacao">Hora da verificação diária</string>
+    <string name="alertas_verificar_agora">Verificar agora</string>
+    <string name="alertas_recentes">Alertas recentes</string>
+    <string name="alertas_nenhum">Não há produtos a expirar de momento.</string>
+    <string name="alertas_ativar_primeiro">Ativa primeiro os alertas de validade.</string>
+    <string name="alertas_sem_permissao_aviso">Permite as notificações para receberes os alertas.</string>
+    <string name="alertas_verificacao_pedida">Verificação pedida. Os alertas aparecem dentro de instantes.</string>
+    <string name="alertas_erro_produtos">Não foi possível carregar os produtos.</string>
+    <plurals name="alertas_dias">
+        <item quantity="one">%1$d dia</item>
+        <item quantity="other">%1$d dias</item>
+    </plurals>
+
+    <!-- ===== Ecrã 6: Receitas ===== -->
+    <string name="receitas_titulo">Receitas sugeridas</string>
+    <string name="receitas_filtro_a_expirar">A expirar primeiro</string>
+    <string name="receitas_filtro_tenho_tudo">Tenho tudo</string>
+    <string name="receitas_filtro_ate_20_min">Até 20 min</string>
+    <string name="receitas_sem_produtos">Ainda não tens produtos no inventário. Adiciona alguns para receberes sugestões de receitas.</string>
+    <string name="receitas_nenhuma">Não encontrámos receitas para os teus produtos.</string>
+    <string name="receitas_nenhuma_com_filtros">Nenhuma receita corresponde aos filtros escolhidos.</string>
+    <string name="receitas_erro_produtos">Não foi possível carregar os produtos.</string>
+    <string name="receitas_tentar_novamente">Tentar novamente</string>
+    <!-- A API gratuita exige uma ligação (backlink) para o site; o autoLink="web" torna-a clicável -->
+    <string name="receitas_atribuicao">Receitas fornecidas por https://spoonacular.com/food-api</string>
+    <string name="receita_imagem_descricao">Imagem da receita</string>
+    <string name="receita_tempo">%1$d min</string>
+    <string name="receita_tens_tudo">Tens tudo</string>
+    <plurals name="receita_faltam">
+        <item quantity="one">Falta %1$d ingrediente</item>
+        <item quantity="other">Faltam %1$d ingredientes</item>
+    </plurals>
+    <plurals name="receita_a_expirar">
+        <item quantity="one">Usa %1$d produto a expirar</item>
+        <item quantity="other">Usa %1$d produtos a expirar</item>
+    </plurals>
+
+    <!-- ===== Ecrã 7: Detalhe da receita ===== -->
+    <string name="detalhe_receita_titulo">Detalhe da receita</string>
+    <string name="detalhe_receita_voltar">Voltar</string>
+    <string name="detalhe_receita_porcoes">%1$d porções</string>
+    <string name="detalhe_receita_ingredientes">Ingredientes</string>
+    <string name="detalhe_receita_preparacao">Preparação</string>
+    <string name="detalhe_receita_nota_idioma">Instruções originais em inglês (fonte: spoonacular.com).</string>
+    <string name="detalhe_receita_sem_passos">Esta receita não tem passos de preparação disponíveis.</string>
+    <string name="detalhe_receita_passo">%1$d. %2$s</string>
+
+    <string name="ingrediente_simbolo_em_casa">✓</string>
+    <string name="ingrediente_simbolo_em_falta">✗</string>
+    <string name="ingrediente_simbolo_basico">•</string>
+    <string name="ingrediente_em_casa">Em casa</string>
+    <string name="ingrediente_em_casa_produto">Em casa: %1$s · %2$s</string>
+    <string name="ingrediente_em_falta">Em falta</string>
+    <string name="ingrediente_basico">Ingrediente básico (não conta como em falta)</string>
+
+    <string name="cozinhei_botao">Cozinhei esta receita</string>
+    <string name="cozinhei_titulo">Marcar produtos como consumidos?</string>
+    <string name="cozinhei_mensagem">Os produtos do inventário usados nesta receita (%1$d) vão passar a consumidos.</string>
+    <string name="cozinhei_cancelar">Cancelar</string>
+    <string name="cozinhei_confirmar">Confirmar</string>
+    <string name="cozinhei_sem_produtos">Nenhum dos teus produtos foi associado a esta receita, por isso não há nada a atualizar no inventário.</string>
+    <string name="cozinhei_sucesso">Inventário atualizado.</string>
+    <string name="cozinhei_erro">Não foi possível atualizar o inventário.</string>
+
+    <!-- ===== Cores ===== -->
+    <color name="alerta_urgente">#C62828</color>
+    <color name="alerta_atencao">#EF6C00</color>
+    <color name="alerta_aviso">#8D6E00</color>
+    <color name="ingrediente_em_casa">#2E7D32</color>
+    <color name="ingrediente_em_falta">#C62828</color>
+    <color name="ingrediente_basico">#757575</color>
+
+</resources>
