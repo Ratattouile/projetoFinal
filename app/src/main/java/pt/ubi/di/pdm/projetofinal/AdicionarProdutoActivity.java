@@ -27,6 +27,10 @@ public class AdicionarProdutoActivity extends AppCompatActivity {
 
     // Nome do "extra" com que o ecrã da câmara (ecrã 3) envia o código lido
     public static final String EXTRA_CODIGO = "codigo";
+    // Com o id de um produto, o ecrã serve para editar esse produto
+    public static final String EXTRA_ID = "id";
+    // Nome vindo do reconhecimento de imagem (Scanner)
+    public static final String EXTRA_NOME = "nome";
 
     private static final String[] CATEGORIAS =
             {"Laticínios", "Carne / Peixe", "Legumes e fruta", "Mercearia", "Bebidas", "Outros"};
@@ -39,6 +43,8 @@ public class AdicionarProdutoActivity extends AppCompatActivity {
     private Calendar dataValidade = null;   // null = ainda não escolhida
     private final OpenFoodFactsApi api = OpenFoodFactsApi.criar();
     private final ProdutoRepository repositorio = new ProdutoRepository();
+    private String idEditar = null;                     // preenchido só em modo de edição
+    private Timestamp dataAdicionadoOriginal = null;    // mantém-se ao editar
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -51,13 +57,26 @@ public class AdicionarProdutoActivity extends AppCompatActivity {
                 android.R.layout.simple_spinner_dropdown_item, CATEGORIAS));
         b.spinnerAviso.setAdapter(new ArrayAdapter<>(this,
                 android.R.layout.simple_spinner_dropdown_item, AVISOS));
-        b.spinnerAviso.setSelection(1); // "2 dias antes" por defeito
+        b.spinnerAviso.setSelection(indiceDias(Preferencias.diasPadrao(this)));
 
         // Se viemos da câmara, o código já vem preenchido e pesquisa-se logo
         String codigoRecebido = getIntent().getStringExtra(EXTRA_CODIGO);
         if (codigoRecebido != null) {
             b.editCodigo.setText(codigoRecebido);
             pesquisarProduto(codigoRecebido);
+        }
+
+        // Vindo do reconhecimento de imagem: só o nome
+        String nomeRecebido = getIntent().getStringExtra(EXTRA_NOME);
+        if (nomeRecebido != null) b.editNome.setText(nomeRecebido);
+
+        // Modo de edição
+        idEditar = getIntent().getStringExtra(EXTRA_ID);
+        if (idEditar != null) {
+            b.txtTitulo.setText("Editar produto");
+            b.btnGuardar.setText("Guardar alterações");
+            b.btnDigitalizarOutro.setVisibility(android.view.View.GONE);
+            carregarParaEditar();
         }
 
         // Quantidade
@@ -210,11 +229,17 @@ public class AdicionarProdutoActivity extends AppCompatActivity {
         Produto produto = new Produto(nome, codigo.isEmpty() ? null : codigo, categoria, local,
                 quantidade, new Timestamp(dataValidade.getTime()), diasAviso);
 
+        if (idEditar != null) {
+            produto.id = idEditar;
+            produto.dataAdicionado = dataAdicionadoOriginal;
+        }
+
         b.btnGuardar.setEnabled(false);
-        repositorio.adicionar(produto, new ProdutoRepository.Callback() {
+        ProdutoRepository.Callback aoTerminar = new ProdutoRepository.Callback() {
             @Override
             public void onSucesso() {
-                Toast.makeText(AdicionarProdutoActivity.this, "Produto guardado.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(AdicionarProdutoActivity.this,
+                        idEditar != null ? "Produto atualizado." : "Produto guardado.", Toast.LENGTH_SHORT).show();
                 finish();
             }
 
@@ -224,7 +249,65 @@ public class AdicionarProdutoActivity extends AppCompatActivity {
                 Toast.makeText(AdicionarProdutoActivity.this,
                         "Não foi possível guardar: " + erro.getMessage(), Toast.LENGTH_LONG).show();
             }
+        };
+        if (idEditar != null) repositorio.atualizar(produto, aoTerminar);
+        else repositorio.adicionar(produto, aoTerminar);
+    }
+
+    // ---------- Modo de edição ----------
+
+    private void carregarParaEditar() {
+        repositorio.obter(idEditar, new ProdutoRepository.ObterCallback() {
+            @Override
+            public void onProduto(pt.ubi.di.pdm.projetofinal.model.Produto p) {
+                if (p == null) {
+                    Toast.makeText(AdicionarProdutoActivity.this, "Produto não encontrado.", Toast.LENGTH_SHORT).show();
+                    finish();
+                    return;
+                }
+                preencher(p);
+            }
+
+            @Override
+            public void onErro(Exception erro) {
+                Toast.makeText(AdicionarProdutoActivity.this,
+                        "Erro ao carregar: " + erro.getMessage(), Toast.LENGTH_LONG).show();
+            }
         });
+    }
+
+    private void preencher(pt.ubi.di.pdm.projetofinal.model.Produto p) {
+        b.editNome.setText(p.nome);
+        b.editCodigo.setText(p.codigoBarras == null ? "" : p.codigoBarras);
+
+        int posCategoria = CATEGORIAS.length - 1;
+        for (int i = 0; i < CATEGORIAS.length; i++) {
+            if (CATEGORIAS[i].equals(p.categoria)) posCategoria = i;
+        }
+        b.spinnerCategoria.setSelection(posCategoria);
+
+        b.toggleLocal.check(pt.ubi.di.pdm.projetofinal.model.Produto.LOCAL_FRIGORIFICO.equals(p.local)
+                ? R.id.btnFrigorifico : R.id.btnDespensa);
+
+        quantidade = (int) p.quantidade;
+        atualizarQuantidade();
+
+        if (p.dataValidade != null) {
+            dataValidade = Calendar.getInstance();
+            dataValidade.setTime(p.dataValidade.toDate());
+            b.editData.setText(String.format(Locale.getDefault(), "%02d/%02d/%04d",
+                    dataValidade.get(Calendar.DAY_OF_MONTH), dataValidade.get(Calendar.MONTH) + 1,
+                    dataValidade.get(Calendar.YEAR)));
+        }
+        b.spinnerAviso.setSelection(indiceDias((int) p.diasAviso));
+        dataAdicionadoOriginal = p.dataAdicionado;
+    }
+
+    private static int indiceDias(int dias) {
+        for (int i = 0; i < DIAS_AVISO.length; i++) {
+            if (DIAS_AVISO[i] == dias) return i;
+        }
+        return 1;
     }
 
     private static String textoDe(CharSequence texto) {

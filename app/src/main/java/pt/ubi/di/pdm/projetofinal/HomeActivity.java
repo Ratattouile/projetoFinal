@@ -120,6 +120,13 @@ public class HomeActivity extends AppCompatActivity {
                     }
                 });
 
+        findViewById(R.id.cardSuggestedRecipe).setOnClickListener(v ->
+                startActivity(new Intent(this, ReceitasActivity.class)));
+
+        // Verificação diária das validades (notificações mesmo com a app fechada)
+        Notificacoes.criarCanal(this);
+        AgendadorAlertas.agendar(this);
+
         BarraNavegacao.configurar(this);
     }
 

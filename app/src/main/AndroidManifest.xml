@@ -5,6 +5,8 @@
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Alertas de validade (Android 13 ou mais pede permissão em tempo de execução) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:allowBackup="true"
@@ -32,6 +34,9 @@
         <activity android:name=".ProdutoDetalheActivity" />
         <activity android:name=".AdicionarProdutoActivity" />
         <activity android:name=".ScannerActivity" />
+        <activity android:name=".ReceitasActivity" />
+        <activity android:name=".ReceitaDetalheActivity" />
+        <activity android:name=".AlertasActivity" />
         <activity android:name=".MainActivity" />
 
     </application>

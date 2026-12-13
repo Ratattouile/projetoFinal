@@ -1,5 +1,6 @@
 package pt.ubi.di.pdm.projetofinal;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Toast;
 
@@ -35,8 +36,22 @@ public class ProdutoDetalheActivity extends AppCompatActivity {
         b.btnDesperdicado.setOnClickListener(v -> mudarEstado(Produto.ESTADO_DESPERDICADO));
         b.btnApagar.setOnClickListener(v -> apagar());
         b.rowReceitas.setOnClickListener(v ->
-                Toast.makeText(this, "Receitas: em breve", Toast.LENGTH_SHORT).show());
+                startActivity(new Intent(this, ReceitasActivity.class)));
 
+        b.btnEditar.setOnClickListener(v -> {
+            Intent i = new Intent(this, AdicionarProdutoActivity.class);
+            i.putExtra(AdicionarProdutoActivity.EXTRA_ID, id);
+            startActivity(i);
+        });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (id != null) carregar();
+    }
+
+    private void carregar() {
         repositorio.obter(id, new ProdutoRepository.ObterCallback() {
             @Override
             public void onProduto(Produto p) {
@@ -55,6 +70,7 @@ public class ProdutoDetalheActivity extends AppCompatActivity {
             }
         });
     }
+
 
     private void mostrar(Produto p) {
         String local = Produto.LOCAL_FRIGORIFICO.equals(p.local) ? "Frigorífico" : "Despensa";

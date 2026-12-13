@@ -1,8 +1,6 @@
 package pt.ubi.di.pdm.projetofinal;
 
 import android.content.Intent;
-import android.view.View;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -25,10 +23,16 @@ public final class BarraNavegacao {
         });
         atual.findViewById(R.id.fabScan).setOnClickListener(v ->
                 atual.startActivity(new Intent(atual, ScannerActivity.class)));
-        View.OnClickListener emBreve = v ->
-                Toast.makeText(atual, "Em breve", Toast.LENGTH_SHORT).show();
-        atual.findViewById(R.id.navRecipes).setOnClickListener(emBreve);
-        atual.findViewById(R.id.navAlerts).setOnClickListener(emBreve);
+        atual.findViewById(R.id.navRecipes).setOnClickListener(v -> {
+            if (!(atual instanceof ReceitasActivity)) {
+                abrir(atual, ReceitasActivity.class);
+            }
+        });
+        atual.findViewById(R.id.navAlerts).setOnClickListener(v -> {
+            if (!(atual instanceof AlertasActivity)) {
+                abrir(atual, AlertasActivity.class);
+            }
+        });
     }
 
     // Vai para o ecrã sem empilhar cópias de Início e Inventário

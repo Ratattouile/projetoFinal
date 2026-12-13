@@ -1,6 +1,7 @@
 package pt.ubi.di.pdm.projetofinal.model;
 
 import com.google.firebase.Timestamp;
+import com.google.firebase.firestore.Exclude;
 
 // Modelo de dados do Firestore: users/{uid}/produtos/{idProduto}
 public class Produto {
@@ -12,6 +13,7 @@ public class Produto {
     public static final String ESTADO_CONSUMIDO = "CONSUMIDO";
     public static final String ESTADO_DESPERDICADO = "DESPERDICADO";
 
+    @Exclude
     public String id;            // id do documento no Firestore (não é guardado como campo)
     public String nome;
     public String codigoBarras;

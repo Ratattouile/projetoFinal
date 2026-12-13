@@ -1,5 +1,6 @@
 package pt.ubi.di.pdm.projetofinal.data;
 
+import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.CollectionReference;
@@ -7,6 +8,8 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.ListenerRegistration;
 import com.google.firebase.firestore.Query;
+import com.google.firebase.firestore.QuerySnapshot;
+import com.google.firebase.firestore.SetOptions;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,6 +27,11 @@ public class ProdutoRepository {
 
     public interface ObterCallback {
         void onProduto(Produto produto);   // null se não existir
+        void onErro(Exception erro);
+    }
+
+    public interface ListaCallback {
+        void onLista(List<Produto> produtos);
         void onErro(Exception erro);
     }
 
@@ -121,5 +129,49 @@ public class ProdutoRepository {
             }
             listener.onProdutos(lista);
         });
+    }
+
+    // Atualiza um produto já existente (id tem de estar preenchido)
+    public void atualizar(Produto produto, Callback callback) {
+        CollectionReference col = colecao();
+        if (col == null || produto.id == null) {
+            callback.onErro(semSessao());
+            return;
+        }
+        col.document(produto.id).set(produto, SetOptions.merge())
+                .addOnSuccessListener(v -> callback.onSucesso())
+                .addOnFailureListener(callback::onErro);
+    }
+
+    // Todos os produtos ativos (os dois locais), uma vez
+    public void listarAtivos(ListaCallback callback) {
+        CollectionReference col = colecao();
+        if (col == null) {
+            callback.onErro(semSessao());
+            return;
+        }
+        col.whereEqualTo("estado", Produto.ESTADO_ATIVO).get()
+                .addOnSuccessListener(snap -> callback.onLista(converter(snap)))
+                .addOnFailureListener(callback::onErro);
+    }
+
+    // Versão bloqueante, só para o Worker (thread de fundo)
+    public List<Produto> listarAtivosSincrono() throws Exception {
+        CollectionReference col = colecao();
+        if (col == null) return new ArrayList<>();
+        QuerySnapshot snap = Tasks.await(col.whereEqualTo("estado", Produto.ESTADO_ATIVO).get());
+        return converter(snap);
+    }
+
+    private static List<Produto> converter(QuerySnapshot snapshot) {
+        List<Produto> lista = new ArrayList<>();
+        for (DocumentSnapshot doc : snapshot.getDocuments()) {
+            Produto p = doc.toObject(Produto.class);
+            if (p != null) {
+                p.id = doc.getId();
+                lista.add(p);
+            }
+        }
+        return lista;
     }
 }

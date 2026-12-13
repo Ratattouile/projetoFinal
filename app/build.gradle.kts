@@ -57,5 +57,9 @@ dependencies {
     implementation("com.google.mlkit:barcode-scanning:17.3.0")
     implementation("com.squareup.retrofit2:retrofit:2.11.0")
     implementation("com.squareup.retrofit2:converter-gson:2.11.0")
+    // Alertas de validade em background (WorkManager)
+    implementation("androidx.work:work-runtime:2.10.0")
+    // Reconhecer alimentos pela imagem (ML Kit Image Labeling)
+    implementation("com.google.mlkit:image-labeling:17.0.9")
 
 }

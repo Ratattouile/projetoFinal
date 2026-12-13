@@ -6,6 +6,7 @@ import android.content.pm.PackageManager;
 import android.media.Image;
 import android.view.View;
 import android.os.Bundle;
+import android.content.res.ColorStateList;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -26,6 +27,10 @@ import com.google.mlkit.vision.barcode.BarcodeScanner;
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions;
 import com.google.mlkit.vision.barcode.BarcodeScanning;
 import com.google.mlkit.vision.barcode.common.Barcode;
+import com.google.mlkit.vision.label.ImageLabel;
+import com.google.mlkit.vision.label.ImageLabeler;
+import com.google.mlkit.vision.label.ImageLabelerOptions;
+import com.google.mlkit.vision.label.ImageLabeling;
 import com.google.mlkit.vision.common.InputImage;
 
 import java.util.concurrent.ExecutorService;
@@ -45,6 +50,9 @@ public class ScannerActivity extends AppCompatActivity {
     private Camera camera;              // para a lanterna
     private boolean lanterna = false;
     private String codigoDetetado;      // mostrado no painel, à espera de "Continuar"
+    private String nomeDetetado;        // nome reconhecido pela imagem
+    private boolean modoImagem = false; // false = código de barras, true = reconhecer imagem
+    private ImageLabeler etiquetador;
 
     // Pede a permissão da câmara e recebe a resposta do utilizador
     private final ActivityResultLauncher<String> pedirPermissao =
@@ -66,11 +74,16 @@ public class ScannerActivity extends AppCompatActivity {
         executor = Executors.newSingleThreadExecutor();
 
         b.btnFechar.setOnClickListener(v -> finish());
-        b.btnManual.setOnClickListener(v -> abrirFormulario(null));
-        b.btnContinuar.setOnClickListener(v -> abrirFormulario(codigoDetetado));
+        etiquetador = ImageLabeling.getClient(new ImageLabelerOptions.Builder()
+                .setConfidenceThreshold(0.6f)
+                .build());
+
+        b.btnManual.setOnClickListener(v -> abrirFormulario(null, null));
+        b.btnContinuar.setOnClickListener(v -> abrirFormulario(codigoDetetado, nomeDetetado));
         b.btnLanterna.setOnClickListener(v -> alternarLanterna());
-        b.btnModoImagem.setOnClickListener(v ->
-                Toast.makeText(this, "Reconhecer imagem: em breve", Toast.LENGTH_SHORT).show());
+        b.btnModoCodigo.setOnClickListener(v -> definirModo(false));
+        b.btnModoImagem.setOnClickListener(v -> definirModo(true));
+        definirModo(false);
 
         // Já tem permissão? Liga a câmara. Senão, pede-a.
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
@@ -120,6 +133,22 @@ public class ScannerActivity extends AppCompatActivity {
         InputImage imagem = InputImage.fromMediaImage(img,
                 imagemProxy.getImageInfo().getRotationDegrees());
 
+        // Modo "Reconhecer imagem": etiquetas do ML Kit em vez de código de barras
+        if (modoImagem) {
+            etiquetador.process(imagem)
+                    .addOnSuccessListener(etiquetas -> {
+                        for (ImageLabel etiqueta : etiquetas) {
+                            if (!codigoEncontrado) {
+                                codigoEncontrado = true;
+                                mostrarDetetadoImagem(etiqueta.getText());
+                                break;
+                            }
+                        }
+                    })
+                    .addOnCompleteListener(tarefa -> imagemProxy.close());
+            return;
+        }
+
         leitor.process(imagem)
                 .addOnSuccessListener(codigos -> {
                     for (Barcode codigo : codigos) {
@@ -139,14 +168,44 @@ public class ScannerActivity extends AppCompatActivity {
         super.onDestroy();
         executor.shutdown();
         leitor.close();
+        etiquetador.close();
     }
 
     // Mostra o código lido no painel de baixo; o utilizador carrega em "Continuar"
     private void mostrarDetetado(String codigo) {
         codigoDetetado = codigo;
+        nomeDetetado = null;
         b.txtCodigoDetetado.setText("Código detetado · " + codigo);
         b.painelDetetado.setVisibility(View.VISIBLE);
         b.txtInstrucao.setVisibility(View.GONE);
+    }
+
+    // Mostra o alimento reconhecido pela imagem; o nome segue para o formulário
+    private void mostrarDetetadoImagem(String nome) {
+        codigoDetetado = null;
+        nomeDetetado = nome;
+        b.txtCodigoDetetado.setText("Detetado · " + nome + " (confirme no ecrã seguinte)");
+        b.painelDetetado.setVisibility(View.VISIBLE);
+        b.txtInstrucao.setVisibility(View.GONE);
+    }
+
+    // Troca entre código de barras e reconhecer imagem
+    private void definirModo(boolean imagem) {
+        modoImagem = imagem;
+        codigoEncontrado = false;
+        codigoDetetado = null;
+        nomeDetetado = null;
+        b.painelDetetado.setVisibility(View.GONE);
+        b.txtInstrucao.setVisibility(View.VISIBLE);
+        b.txtInstrucao.setText(imagem
+                ? "Aponte a câmara para o alimento"
+                : "Aponte a câmara para o código de barras do produto");
+
+        // Botão do modo ativo a preto, o outro em branco
+        b.btnModoCodigo.setBackgroundTintList(ColorStateList.valueOf(imagem ? 0xFFFFFFFF : 0xFF000000));
+        b.btnModoCodigo.setTextColor(imagem ? 0xFF000000 : 0xFFFFFFFF);
+        b.btnModoImagem.setBackgroundTintList(ColorStateList.valueOf(imagem ? 0xFF000000 : 0xFFFFFFFF));
+        b.btnModoImagem.setTextColor(imagem ? 0xFFFFFFFF : 0xFF000000);
     }
 
     private void alternarLanterna() {
@@ -159,9 +218,10 @@ public class ScannerActivity extends AppCompatActivity {
     }
 
     // Abre o formulário (ecrã 4), com ou sem código
-    private void abrirFormulario(String codigo) {
+    private void abrirFormulario(String codigo, String nome) {
         Intent i = new Intent(this, AdicionarProdutoActivity.class);
         if (codigo != null) i.putExtra(AdicionarProdutoActivity.EXTRA_CODIGO, codigo);
+        if (nome != null) i.putExtra(AdicionarProdutoActivity.EXTRA_NOME, nome);
         startActivity(i);
         finish();
     }
