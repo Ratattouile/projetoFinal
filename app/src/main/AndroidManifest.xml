@@ -29,6 +29,7 @@
             </intent-filter>
         </activity>
         <activity android:name=".AdicionarProdutoActivity" />
+        <activity android:name=".ScannerActivity" />
         <activity
             android:name=".HomeActivity"
             android:exported="true"

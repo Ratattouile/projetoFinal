@@ -12,6 +12,10 @@ import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 
+import com.google.firebase.Timestamp;
+
+import pt.ubi.di.pdm.projetofinal.data.ProdutoRepository;
+import pt.ubi.di.pdm.projetofinal.model.Produto;
 import pt.ubi.di.pdm.projetofinal.api.OpenFoodFactsApi;
 import pt.ubi.di.pdm.projetofinal.api.ProdutoApiResposta;
 import pt.ubi.di.pdm.projetofinal.databinding.ActivityAdicionarProdutoBinding;
@@ -34,6 +38,7 @@ public class AdicionarProdutoActivity extends AppCompatActivity {
     private int quantidade = 1;
     private Calendar dataValidade = null;   // null = ainda não escolhida
     private final OpenFoodFactsApi api = OpenFoodFactsApi.criar();
+    private final ProdutoRepository repositorio = new ProdutoRepository();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -201,12 +206,24 @@ public class AdicionarProdutoActivity extends AppCompatActivity {
         String categoria = CATEGORIAS[b.spinnerCategoria.getSelectedItemPosition()];
         int diasAviso = DIAS_AVISO[b.spinnerAviso.getSelectedItemPosition()];
 
-        // Mais tarde: trocar este Toast pelo repositorio.adicionar(...) do Elemento 1
-        Toast.makeText(this,
-                "Guardado (teste): " + nome + " · " + categoria + " · " + local + " · " + quantidade
-                        + " · " + b.editData.getText() + " · aviso " + diasAviso + " dias",
-                Toast.LENGTH_LONG).show();
-        finish();
+        Produto produto = new Produto(nome, codigo.isEmpty() ? null : codigo, categoria, local,
+                quantidade, new Timestamp(dataValidade.getTime()), diasAviso);
+
+        b.btnGuardar.setEnabled(false);
+        repositorio.adicionar(produto, new ProdutoRepository.Callback() {
+            @Override
+            public void onSucesso() {
+                Toast.makeText(AdicionarProdutoActivity.this, "Produto guardado.", Toast.LENGTH_SHORT).show();
+                finish();
+            }
+
+            @Override
+            public void onErro(Exception erro) {
+                b.btnGuardar.setEnabled(true);
+                Toast.makeText(AdicionarProdutoActivity.this,
+                        "Não foi possível guardar: " + erro.getMessage(), Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
     private static String textoDe(CharSequence texto) {
