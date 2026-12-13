@@ -17,9 +17,13 @@ public final class OrdenadorReceitas {
 
     public static final int LIMITE_RAPIDA_MIN = 20;
 
-    /** Critério de prioridade descrito acima. */
+    /** Critério de prioridade ("A expirar primeiro"): menor días para expirar primeiro. */
     public static final Comparator<Receita> PRIORIDADE = (a, b) -> {
-        int comparacao = Integer.compare(b.getProdutosAExpirar(), a.getProdutosAExpirar());
+        int comparacao = Integer.compare(a.menorDiasParaExpirar(), b.menorDiasParaExpirar());
+        if (comparacao != 0) {
+            return comparacao;
+        }
+        comparacao = Integer.compare(b.getProdutosAExpirar(), a.getProdutosAExpirar());
         if (comparacao != 0) {
             return comparacao;
         }

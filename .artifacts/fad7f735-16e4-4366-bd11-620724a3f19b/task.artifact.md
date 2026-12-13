@@ -1,0 +1,9 @@
+- `[x]` Task 1: Navigation & Core Layout (Bottom Navigation with central scan FAB and MainActivity)
+- `[x]` Task 2: Home / Dashboard Fragment & Layout
+- `[x]` Task 3: Inventory Fragment & Layout
+- `[x]` Task 4: Scanner Activity & Layout
+- `[x]` Task 5: Add Product Activity & Layout
+- `[x]` Task 6: Product Detail Activity & Layout refinement
+- `[x]` Task 7: Recipes Fragment & Recipe Detail Activity refinement
+- `[x]` Task 8: Alerts Fragment & Layout refinement
+- `[x]` Task 9: Build verification and testing
