@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pílula preenchida a preto (usada pelos estados das receitas) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="20dp" />
+    <solid android:color="#FF000000" />
+    <padding android:left="8dp" android:top="2dp" android:right="8dp" android:bottom="2dp" />
+</shape>

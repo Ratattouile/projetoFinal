@@ -53,4 +53,36 @@ public class Produto {
     public boolean aExpirar() {
         return diasAte() <= diasAviso;
     }
+
+    // ---- Getters e setters (usados pelo código do Elemento 3) ----
+
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
+
+    public String getNome() { return nome; }
+    public void setNome(String nome) { this.nome = nome; }
+
+    public String getCodigoBarras() { return codigoBarras; }
+    public void setCodigoBarras(String codigoBarras) { this.codigoBarras = codigoBarras; }
+
+    public String getCategoria() { return categoria; }
+    public void setCategoria(String categoria) { this.categoria = categoria; }
+
+    public String getLocal() { return local; }
+    public void setLocal(String local) { this.local = local; }
+
+    public int getQuantidade() { return (int) quantidade; }
+    public void setQuantidade(int quantidade) { this.quantidade = quantidade; }
+
+    public Timestamp getDataValidade() { return dataValidade; }
+    public void setDataValidade(Timestamp dataValidade) { this.dataValidade = dataValidade; }
+
+    public long getDiasAviso() { return diasAviso; }
+    public void setDiasAviso(long diasAviso) { this.diasAviso = diasAviso; }
+
+    public Timestamp getDataAdicionado() { return dataAdicionado; }
+    public void setDataAdicionado(Timestamp dataAdicionado) { this.dataAdicionado = dataAdicionado; }
+
+    public String getEstado() { return estado; }
+    public void setEstado(String estado) { this.estado = estado; }
 }

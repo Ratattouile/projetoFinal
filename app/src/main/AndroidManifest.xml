@@ -9,6 +9,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
+        android:name=".AntiDesperdicioApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -34,10 +35,12 @@
         <activity android:name=".ProdutoDetalheActivity" />
         <activity android:name=".AdicionarProdutoActivity" />
         <activity android:name=".ScannerActivity" />
+        <!-- Elemento 3: ecrãs 6 a 8 -->
         <activity android:name=".ReceitasActivity" />
-        <activity android:name=".ReceitaDetalheActivity" />
+        <activity
+            android:name=".receitas.DetalheReceitaActivity"
+            android:exported="false" />
         <activity android:name=".AlertasActivity" />
-        <activity android:name=".MainActivity" />
 
     </application>
 

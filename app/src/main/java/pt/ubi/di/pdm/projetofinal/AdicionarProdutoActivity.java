@@ -57,7 +57,7 @@ public class AdicionarProdutoActivity extends AppCompatActivity {
                 android.R.layout.simple_spinner_dropdown_item, CATEGORIAS));
         b.spinnerAviso.setAdapter(new ArrayAdapter<>(this,
                 android.R.layout.simple_spinner_dropdown_item, AVISOS));
-        b.spinnerAviso.setSelection(indiceDias(Preferencias.diasPadrao(this)));
+        b.spinnerAviso.setSelection(indiceDias(pt.ubi.di.pdm.projetofinal.alertas.DefinicoesAlertas.diasAvisoPorDefeito(this)));
 
         // Se viemos da câmara, o código já vem preenchido e pesquisa-se logo
         String codigoRecebido = getIntent().getStringExtra(EXTRA_CODIGO);

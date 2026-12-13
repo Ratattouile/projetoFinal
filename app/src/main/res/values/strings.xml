@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">projetoFinal</string>
+    <string name="ver_todos_sublinhado"><u>Ver todos</u></string>
 </resources>

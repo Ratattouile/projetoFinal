@@ -1,3 +1,13 @@
+import java.util.Properties
+
+// Chave da API Spoonacular: lida de local.properties (ficheiro ignorado pelo git).
+// Sem chave, a app usa receitas de exemplo.
+val propriedadesLocais = Properties().apply {
+    val ficheiro = rootProject.file("local.properties")
+    if (ficheiro.exists()) ficheiro.inputStream().use { load(it) }
+}
+val chaveSpoonacular: String = propriedadesLocais.getProperty("SPOONACULAR_API_KEY", "")
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.google.gms.google.services)
@@ -17,6 +27,7 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "SPOONACULAR_API_KEY", "\"$chaveSpoonacular\"")
     }
 
     buildTypes {
@@ -32,6 +43,7 @@ android {
     }
     buildFeatures {
         viewBinding = true
+        buildConfig = true
     }
 }
 
@@ -59,6 +71,9 @@ dependencies {
     implementation("com.squareup.retrofit2:converter-gson:2.11.0")
     // Alertas de validade em background (WorkManager)
     implementation("androidx.work:work-runtime:2.10.0")
+    // Receitas (Spoonacular), imagens e JSON
+    implementation("com.google.code.gson:gson:2.11.0")
+    implementation("com.github.bumptech.glide:glide:4.16.0")
     // Reconhecer alimentos pela imagem (ML Kit Image Labeling)
     implementation("com.google.mlkit:image-labeling:17.0.9")
 
