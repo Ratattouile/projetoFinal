@@ -42,6 +42,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checkable="true"
+                android:checked="true"
                 android:text="@string/receitas_filtro_tenho_tudo"
                 app:checkedIconVisible="true" />
 

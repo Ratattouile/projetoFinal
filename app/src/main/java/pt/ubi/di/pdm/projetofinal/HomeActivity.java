@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.ListenerRegistration;
@@ -63,6 +64,18 @@ public class HomeActivity extends AppCompatActivity {
 
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         TextView tvUser = findViewById(R.id.tvUserName);
+        // Terminar sessão: toca no nome para sair da conta
+        tvUser.setOnClickListener(v -> new MaterialAlertDialogBuilder(this)
+                .setTitle("Terminar sessão")
+                .setMessage("Queres sair da conta?")
+                .setPositiveButton("Sair", (dialogo, escolha) -> {
+                    FirebaseAuth.getInstance().signOut();
+                    Intent i = new Intent(this, LoginActivity.class);
+                    i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(i);
+                })
+                .setNegativeButton("Cancelar", null)
+                .show());
         if (user != null) {
             String nome = user.getDisplayName();
             if (nome == null || nome.isEmpty()) {
