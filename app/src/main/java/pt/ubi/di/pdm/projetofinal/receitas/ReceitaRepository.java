@@ -34,7 +34,7 @@ public class ReceitaRepository {
 
     private static final String ETIQUETA = "ReceitaRepository";
 
-    private static final int NUMERO_MAXIMO_RECEITAS = 20;
+    private static final int NUMERO_MAXIMO_RECEITAS = 10;
     private static final int MAXIMO_INGREDIENTES_NA_PESQUISA = 10;
     private static final int RANKING_MAXIMIZAR_USADOS = 1;
     private static final long VALIDADE_CACHE_MS = 30L * 60L * 1000L;
