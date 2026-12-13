@@ -58,6 +58,7 @@ public class InventarioActivity extends AppCompatActivity {
         });
 
         b.btnVoltar.setOnClickListener(v -> finish());
+        BarraNavegacao.configurar(this);
     }
 
     @Override

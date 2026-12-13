@@ -2,19 +2,24 @@ package pt.ubi.di.pdm.projetofinal;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.ListenerRegistration;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 import pt.ubi.di.pdm.projetofinal.data.ProdutoRepository;
@@ -23,9 +28,18 @@ import pt.ubi.di.pdm.projetofinal.model.Produto;
 // Ecrã 1 — Início (Elemento 1)
 public class HomeActivity extends AppCompatActivity {
 
+    private static final int MAX_A_EXPIRAR = 3;
+
     private final ProdutoRepository repositorio = new ProdutoRepository();
+    private final ProdutoAdapter adapterExpira = new ProdutoAdapter();
+    private final List<Produto> frigorifico = new ArrayList<>();
+    private final List<Produto> despensa = new ArrayList<>();
     private ListenerRegistration ouvirFrigorifico;
     private ListenerRegistration ouvirDespensa;
+
+    private TextView tvFrigorifico;
+    private TextView tvDespensa;
+    private TextView txtExpiringVazio;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,14 +56,29 @@ public class HomeActivity extends AppCompatActivity {
         TextView tvUser = findViewById(R.id.tvUserName);
         if (user != null && user.getEmail() != null) tvUser.setText(user.getEmail());
 
-        TextView tvFrigorifico = findViewById(R.id.tvFridgeSummary);
-        TextView tvDespensa = findViewById(R.id.tvPantrySummary);
+        tvFrigorifico = findViewById(R.id.tvFridgeSummary);
+        tvDespensa = findViewById(R.id.tvPantrySummary);
+        txtExpiringVazio = findViewById(R.id.txtExpiringVazio);
+
+        RecyclerView rv = findViewById(R.id.rvExpiring);
+        rv.setLayoutManager(new LinearLayoutManager(this));
+        rv.setAdapter(adapterExpira);
+        adapterExpira.setOnClick(produto -> {
+            Intent i = new Intent(this, ProdutoDetalheActivity.class);
+            i.putExtra(ProdutoDetalheActivity.EXTRA_ID, produto.id);
+            startActivity(i);
+        });
+
+        findViewById(R.id.tvSeeAll).setOnClickListener(v ->
+                startActivity(new Intent(this, InventarioActivity.class)));
 
         ouvirFrigorifico = repositorio.listarPorLocal(Produto.LOCAL_FRIGORIFICO,
                 new ProdutoRepository.Listener() {
                     @Override
                     public void onProdutos(List<Produto> produtos) {
-                        tvFrigorifico.setText(resumo(produtos));
+                        frigorifico.clear();
+                        frigorifico.addAll(produtos);
+                        atualizarEcra();
                     }
 
                     @Override
@@ -62,7 +91,9 @@ public class HomeActivity extends AppCompatActivity {
                 new ProdutoRepository.Listener() {
                     @Override
                     public void onProdutos(List<Produto> produtos) {
-                        tvDespensa.setText(resumo(produtos));
+                        despensa.clear();
+                        despensa.addAll(produtos);
+                        atualizarEcra();
                     }
 
                     @Override
@@ -71,17 +102,25 @@ public class HomeActivity extends AppCompatActivity {
                     }
                 });
 
-        // Barra inferior
-        findViewById(R.id.navInventory).setOnClickListener(v ->
-                startActivity(new Intent(this, InventarioActivity.class)));
-        findViewById(R.id.fabScan).setOnClickListener(v ->
-                startActivity(new Intent(this, ScannerActivity.class)));
-        findViewById(R.id.navRecipes).setOnClickListener(v -> emBreve());
-        findViewById(R.id.navAlerts).setOnClickListener(v -> emBreve());
+        BarraNavegacao.configurar(this);
     }
 
-    private void emBreve() {
-        Toast.makeText(this, "Em breve", Toast.LENGTH_SHORT).show();
+    // Recalcula contagens e a lista "A expirar em breve" com os dois locais
+    private void atualizarEcra() {
+        tvFrigorifico.setText(resumo(frigorifico));
+        tvDespensa.setText(resumo(despensa));
+
+        List<Produto> todos = new ArrayList<>(frigorifico);
+        todos.addAll(despensa);
+        List<Produto> aExpirar = new ArrayList<>();
+        for (Produto p : todos) {
+            if (p.aExpirar()) aExpirar.add(p);
+        }
+        Collections.sort(aExpirar, Comparator.comparingLong(Produto::diasAte));
+        List<Produto> top = aExpirar.subList(0, Math.min(MAX_A_EXPIRAR, aExpirar.size()));
+
+        adapterExpira.definir(new ArrayList<>(top));
+        txtExpiringVazio.setVisibility(top.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
     private static String resumo(List<Produto> produtos) {

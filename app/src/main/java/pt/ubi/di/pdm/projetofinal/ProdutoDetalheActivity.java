@@ -37,6 +37,7 @@ public class ProdutoDetalheActivity extends AppCompatActivity {
         b.btnConsumido.setOnClickListener(v -> mudarEstado(Produto.ESTADO_CONSUMIDO));
         b.btnDesperdicado.setOnClickListener(v -> mudarEstado(Produto.ESTADO_DESPERDICADO));
         b.btnApagar.setOnClickListener(v -> apagar());
+        BarraNavegacao.configurar(this);
 
         repositorio.obter(id, new ProdutoRepository.ObterCallback() {
             @Override
